@@ -10,28 +10,63 @@ import 'package:uuid/uuid.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/localization/s.dart';
 import '../../models/budget_model.dart';
+import '../../models/transaction_model.dart'; // for Currency enum
 import '../../providers/auth_provider.dart';
 import '../../providers/budget_provider.dart';
 import '../../providers/category_provider.dart';
 import '../../widgets/common/amount_input.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/category_selector.dart';
-import '../../models/transaction_model.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class SetBudgetScreen extends StatefulWidget {
-  const SetBudgetScreen({super.key});
+  final String? budgetId;
+
+  const SetBudgetScreen({super.key, this.budgetId});
+
+  bool get isEditing => budgetId != null;
 
   @override
   State<SetBudgetScreen> createState() => _SetBudgetScreenState();
 }
 
 class _SetBudgetScreenState extends State<SetBudgetScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _formKey   = GlobalKey<FormState>();
   final _amountCtrl = TextEditingController();
 
-  String? _selectedCategoryId; // null = overall
+  String?  _selectedCategoryId; // null = overall
   Currency _currency = Currency.usd;
   final DateTime _now = DateTime.now();
+  BudgetModel? _existingBudget;
+
+  // Days in the current month (e.g. 30 for April)
+  late final int _daysInMonth =
+      DateTime(_now.year, _now.month + 1, 0).day;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isEditing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting());
+    }
+  }
+
+  void _loadExisting() {
+    final budgets = context.read<BudgetProvider>().budgets;
+    BudgetModel? found;
+    try {
+      found = budgets.firstWhere((b) => b.id == widget.budgetId);
+    } catch (_) {
+      found = null;
+    }
+    if (found != null && mounted) {
+      setState(() {
+        _existingBudget     = found;
+        _amountCtrl.text    = found!.limit.toStringAsFixed(2);
+        _selectedCategoryId = found.categoryId;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -39,35 +74,78 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
     super.dispose();
   }
 
+  // ── Save / Update ────────────────────────────────────────────────────────────
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
     if (auth.userId == null) return;
 
-    final budget = BudgetModel(
-      id: const Uuid().v4(),
-      month: _now.month,
-      year: _now.year,
-      limit: double.parse(_amountCtrl.text),
-      categoryId: _selectedCategoryId,
-      userId: auth.userId!,
-    );
+    final bp = context.read<BudgetProvider>();
 
-    await context.read<BudgetProvider>().set(budget);
+    if (_existingBudget != null) {
+      final updated = _existingBudget!.copyWith(
+        limit:      double.parse(_amountCtrl.text),
+        categoryId: _selectedCategoryId,
+      );
+      await bp.update(updated);
+    } else {
+      final budget = BudgetModel(
+        id:         const Uuid().v4(),
+        month:      _now.month,
+        year:       _now.year,
+        limit:      double.parse(_amountCtrl.text),
+        categoryId: _selectedCategoryId,
+        userId:     auth.userId!,
+      );
+      await bp.set(budget);
+    }
+
     if (!mounted) return;
     context.pop();
   }
+
+  // ── Delete ───────────────────────────────────────────────────────────────────
+
+  Future<void> _delete() async {
+    if (_existingBudget == null) return;
+    final ok = await showConfirmDialog(
+      context,
+      S.current.confirmDelete,
+      isDestructive: true,
+    );
+    if (!ok || !mounted) return;
+    final auth = context.read<AuthProvider>();
+    await context.read<BudgetProvider>().delete(
+          auth.userId!,
+          _existingBudget!.id,
+        );
+    if (!mounted) return;
+    context.pop();
+  }
+
+  // ── Build ────────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(S.current.setBudget,
-            style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600)),
+        title: Text(
+          widget.isEditing ? S.current.edit : S.current.setBudget,
+          style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.close_outlined),
           onPressed: () => context.pop(),
         ),
+        actions: [
+          if (widget.isEditing)
+            IconButton(
+              icon: Icon(Icons.delete_outline, color: AppColors.expense),
+              onPressed: _delete,
+              tooltip: S.current.delete,
+            ),
+        ],
       ),
       body: SafeArea(child: _buildBody()),
     );
@@ -111,10 +189,9 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                         ),
                       ),
 
-                      // ── Amount ──────────────────────────────
+                      // ── Amount input ─────────────────────────
                       Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: AmountInput(
                           controller: _amountCtrl,
                           currency: _currency,
@@ -133,12 +210,36 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 12),
+
+                      // ── Daily / Weekly allowance chips ────────
+                      // Reacts live as user types the budget amount.
+                      // daily  = amount ÷ daysInMonth
+                      // weekly = daily  × 7
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _amountCtrl,
+                          builder: (_, value, __) {
+                            final amount =
+                                double.tryParse(value.text) ?? 0.0;
+                            final daily  = _daysInMonth > 0
+                                ? amount / _daysInMonth
+                                : 0.0;
+                            final weekly = daily * 7;
+                            return _AllowanceRow(
+                              daily: daily,
+                              weekly: weekly,
+                            );
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
 
                       // ── Category label ──────────────────────
                       Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           S.current.category,
                           style: GoogleFonts.notoSansKhmer(
@@ -155,8 +256,7 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
 
                       // ── Overall chip ─────────────────────────
                       Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: GestureDetector(
                           onTap: () =>
                               setState(() => _selectedCategoryId = null),
@@ -178,9 +278,8 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('💰',
-                                    style:
-                                        const TextStyle(fontSize: 16)),
+                                const Text('💰',
+                                    style: TextStyle(fontSize: 16)),
                                 const SizedBox(width: 8),
                                 Text(
                                   S.current.overall,
@@ -225,6 +324,94 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+// ── Daily / Weekly allowance row ──────────────────────────────────────────────
+
+class _AllowanceRow extends StatelessWidget {
+  final double daily;
+  final double weekly;
+
+  const _AllowanceRow({required this.daily, required this.weekly});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Expanded(
+          child: _AllowanceChip(
+            icon: Icons.today_outlined,
+            label: S.current.daily,
+            amount: daily,
+            cs: cs,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _AllowanceChip(
+            icon: Icons.date_range_outlined,
+            label: S.current.weekly,
+            amount: weekly,
+            cs: cs,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AllowanceChip extends StatelessWidget {
+  final IconData    icon;
+  final String      label;
+  final double      amount;
+  final ColorScheme cs;
+
+  const _AllowanceChip({
+    required this.icon,
+    required this.label,
+    required this.amount,
+    required this.cs,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: cs.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.notoSansKhmer(
+                    fontSize: 11,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  '\$${amount.toStringAsFixed(2)}',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

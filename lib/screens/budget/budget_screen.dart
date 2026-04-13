@@ -17,6 +17,7 @@ import '../../providers/category_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../widgets/animations/fade_slide_in.dart';
 import '../../widgets/common/app_empty_state.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class BudgetScreen extends StatefulWidget {
   const BudgetScreen({super.key});
@@ -36,6 +37,50 @@ class _BudgetScreenState extends State<BudgetScreen> {
     final auth = context.read<AuthProvider>();
     if (auth.userId == null) return;
     await context.read<BudgetProvider>().fetchAll(auth.userId!);
+  }
+
+  void _showOptions(
+    BuildContext context,
+    BudgetModel budget,
+    double spent,
+    CategoryModel? category,
+    DateTime now,
+  ) {
+    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+    final daily  = daysInMonth > 0 ? budget.limit / daysInMonth : 0.0;
+    final weekly = daily * 7;
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => _BudgetOptionsSheet(
+        budget: budget,
+        category: category,
+        spent: spent,
+        daily: daily,
+        weekly: weekly,
+        onEdit: () {
+          Navigator.pop(sheetCtx);
+          context.push('${AppRoutes.addBudget}?id=${budget.id}');
+        },
+        onDelete: () async {
+          Navigator.pop(sheetCtx);
+          final ok = await showConfirmDialog(
+            context,
+            S.current.confirmDelete,
+            isDestructive: true,
+          );
+          if (ok && context.mounted) {
+            final auth = context.read<AuthProvider>();
+            await context
+                .read<BudgetProvider>()
+                .delete(auth.userId!, budget.id);
+          }
+        },
+      ),
+    );
   }
 
   @override
@@ -77,7 +122,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
             );
           }
 
-          final overall  = budgets.where((b) => b.categoryId == null).firstOrNull;
+          final overall    = budgets.where((b) => b.categoryId == null).firstOrNull;
           final catBudgets = budgets.where((b) => b.categoryId != null).toList();
 
           return RefreshIndicator(
@@ -98,8 +143,13 @@ class _BudgetScreenState extends State<BudgetScreen> {
                       category: null,
                       spent: _spentFor(overall, txnProvider, now),
                       cs: cs,
-                      onTap: () => context.push(
-                          '${AppRoutes.addBudget}?id=${overall.id}'),
+                      onTap: () => _showOptions(
+                        context,
+                        overall,
+                        _spentFor(overall, txnProvider, now),
+                        null,
+                        now,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -128,8 +178,13 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         category: cat,
                         spent: _spentFor(b, txnProvider, now),
                         cs: cs,
-                        onTap: () => context
-                            .push('${AppRoutes.addBudget}?id=${b.id}'),
+                        onTap: () => _showOptions(
+                          context,
+                          b,
+                          _spentFor(b, txnProvider, now),
+                          cat,
+                          now,
+                        ),
                       ),
                     );
                   }),
@@ -370,6 +425,255 @@ class _BudgetCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Budget options bottom sheet ───────────────────────────────────────────────
+
+class _BudgetOptionsSheet extends StatelessWidget {
+  final BudgetModel    budget;
+  final CategoryModel? category;
+  final double         spent;
+  final double         daily;
+  final double         weekly;
+  final VoidCallback   onEdit;
+  final VoidCallback   onDelete;
+
+  const _BudgetOptionsSheet({
+    required this.budget,
+    required this.category,
+    required this.spent,
+    required this.daily,
+    required this.weekly,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs        = Theme.of(context).colorScheme;
+    final isOverall = category == null;
+    final exceeded  = spent > budget.limit;
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Handle ───────────────────────────────────────
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: cs.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // ── Title row ─────────────────────────────────────
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isOverall
+                        ? cs.primaryContainer
+                        : cs.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: isOverall
+                      ? Icon(Icons.account_balance_wallet_outlined,
+                          color: cs.primary, size: 22)
+                      : Center(
+                          child: Text(
+                            category?.icon ?? '💳',
+                            style: const TextStyle(fontSize: 22),
+                          ),
+                        ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isOverall
+                            ? S.current.overall
+                            : (category?.nameKh ?? S.current.catOther),
+                        style: GoogleFonts.battambang(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      Text(
+                        '${S.current.spent}: \$${spent.toStringAsFixed(2)} / \$${budget.limit.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 13,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: exceeded
+                        ? AppColors.expense.withValues(alpha: 0.1)
+                        : AppColors.income.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    exceeded
+                        ? S.current.budgetExceeded
+                        : '\$${(budget.limit - spent).clamp(0, double.infinity).toStringAsFixed(0)}',
+                    style: GoogleFonts.battambang(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: exceeded
+                          ? AppColors.expense
+                          : AppColors.income,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+            Divider(color: cs.outlineVariant),
+            const SizedBox(height: 12),
+
+            // ── Daily / Weekly stats ──────────────────────────
+            Row(
+              children: [
+                Expanded(
+                  child: _SheetStatChip(
+                    icon: Icons.today_outlined,
+                    label: S.current.daily,
+                    amount: daily,
+                    cs: cs,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _SheetStatChip(
+                    icon: Icons.date_range_outlined,
+                    label: S.current.weekly,
+                    amount: weekly,
+                    cs: cs,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+
+            // ── Action buttons ────────────────────────────────
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onDelete,
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    label: Text(S.current.delete),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.expense,
+                      side: BorderSide(
+                          color: AppColors.expense.withValues(alpha: 0.5)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                      textStyle:
+                          GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(S.current.edit),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                      textStyle:
+                          GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetStatChip extends StatelessWidget {
+  final IconData    icon;
+  final String      label;
+  final double      amount;
+  final ColorScheme cs;
+
+  const _SheetStatChip({
+    required this.icon,
+    required this.label,
+    required this.amount,
+    required this.cs,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: cs.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.notoSansKhmer(
+                    fontSize: 11,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  '\$${amount.toStringAsFixed(2)}',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

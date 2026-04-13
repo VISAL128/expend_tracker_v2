@@ -51,7 +51,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cs   = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
     final seed = context.watch<ThemeProvider>().seedColor;
 
     return Scaffold(
@@ -86,33 +86,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       Text(
                         S.current.appName,
-                        style: GoogleFonts.battambang(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
-                        ),
+                        style: GoogleFonts.battambang(fontSize: 18, fontWeight: FontWeight.w700, color: cs.onSurface),
                       ),
                     ],
                   ),
-                  actions: [
-                    IconButton(
-                      onPressed: () => context.push(AppRoutes.settings),
-                      icon: Icon(Icons.settings_outlined,
-                          color: cs.onSurfaceVariant),
-                      tooltip: S.current.settings,
-                    ),
-                    const SizedBox(width: 4),
-                  ],
                 ),
 
                 if (txnProvider.isLoading)
-                  const SliverFillRemaining(
-                    child: Center(child: CircularProgressIndicator()),
-                  )
+                  const SliverFillRemaining(child: Center(child: CircularProgressIndicator()))
                 else
-                  SliverToBoxAdapter(
-                    child: _buildContent(context, cs, seed, txnProvider),
-                  ),
+                  SliverToBoxAdapter(child: _buildContent(context, cs, seed, txnProvider)),
               ],
             ),
           );
@@ -121,19 +104,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildContent(BuildContext context, ColorScheme cs, Color seed,
-      TransactionProvider txnProvider) {
-    final now        = DateTime.now();
-    final monthTxns  = txnProvider.transactions
+  Widget _buildContent(BuildContext context, ColorScheme cs, Color seed, TransactionProvider txnProvider) {
+    final now = DateTime.now();
+    final monthTxns = txnProvider.transactions
         .where((t) => t.date.month == now.month && t.date.year == now.year)
         .toList();
-    final totalIncome = monthTxns
-        .where((t) => t.type == TransactionType.income)
-        .fold(0.0, (s, t) => s + t.amount);
-    final totalExpense = monthTxns
-        .where((t) => t.type == TransactionType.expense)
-        .fold(0.0, (s, t) => s + t.amount);
-    final balance    = totalIncome - totalExpense;
+    final totalIncome = monthTxns.where((t) => t.type == TransactionType.income).fold(0.0, (s, t) => s + t.amount);
+    final totalExpense = monthTxns.where((t) => t.type == TransactionType.expense).fold(0.0, (s, t) => s + t.amount);
+    final balance = totalIncome - totalExpense;
     final recentTxns = txnProvider.transactions.take(5).toList();
 
     return Padding(
@@ -154,21 +132,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 20),
 
           // ── Quick actions ─────────────────────────────────────────────
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 80),
-            child: _buildQuickActions(context, cs),
-          ),
+          FadeSlideIn(delay: const Duration(milliseconds: 80), child: _buildQuickActions(context, cs)),
           const SizedBox(height: 24),
 
           // ── Recent transactions ───────────────────────────────────────
           FadeSlideIn(
             delay: const Duration(milliseconds: 140),
             child: _buildSectionHeader(
-              context, cs,
+              context,
+              cs,
               title: S.current.recentTransactions,
-              onViewAll: txnProvider.transactions.length > 5
-                  ? () => context.push(AppRoutes.transactions)
-                  : null,
+              onViewAll: txnProvider.transactions.length > 5 ? () => context.push(AppRoutes.transactions) : null,
             ),
           ),
           const SizedBox(height: 10),
@@ -228,18 +202,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, ColorScheme cs,
-      {required String title, VoidCallback? onViewAll}) {
+  Widget _buildSectionHeader(BuildContext context, ColorScheme cs, {required String title, VoidCallback? onViewAll}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           title,
-          style: GoogleFonts.battambang(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: cs.onSurface,
-          ),
+          style: GoogleFonts.battambang(fontSize: 16, fontWeight: FontWeight.w700, color: cs.onSurface),
         ),
         if (onViewAll != null)
           TextButton(
@@ -251,19 +220,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             child: Text(
               S.current.viewAll,
-              style: GoogleFonts.battambang(
-                fontSize: 13,
-                color: cs.primary,
-                fontWeight: FontWeight.w600,
-              ),
+              style: GoogleFonts.battambang(fontSize: 13, color: cs.primary, fontWeight: FontWeight.w600),
             ),
           ),
       ],
     );
   }
 
-  Widget _buildRecentList(BuildContext context, ColorScheme cs,
-      List<TransactionModel> txns) {
+  Widget _buildRecentList(BuildContext context, ColorScheme cs, List<TransactionModel> txns) {
     return Consumer<CategoryProvider>(
       builder: (context, catProvider, _) {
         return Column(
@@ -272,7 +236,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             final cat = catProvider.getById(txn.categoryId);
             final isIncome = txn.type == TransactionType.income;
             final color = isIncome ? AppColors.income : AppColors.expense;
-            final sign  = isIncome ? '+' : '-';
+            final sign = isIncome ? '+' : '-';
 
             return FadeSlideIn(
               delay: Duration(milliseconds: 160 + i * 50),
@@ -284,87 +248,71 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onDelete: () async {
                     final auth = context.read<AuthProvider>();
                     if (auth.userId == null) return;
-                    await context
-                        .read<TransactionProvider>()
-                        .delete(auth.userId!, txn.id);
+                    await context.read<TransactionProvider>().delete(auth.userId!, txn.id);
                   },
                 ),
                 child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: cs.surface,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: Center(
-                        child: Text(
-                          cat?.icon ?? (isIncome ? '💰' : '💸'),
-                          style: const TextStyle(fontSize: 20),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(16)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Center(
+                          child: Text(cat?.icon ?? (isIncome ? '💰' : '💸'), style: const TextStyle(fontSize: 20)),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              cat?.nameKh ?? S.current.catOther,
+                              style: GoogleFonts.battambang(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                            if (txn.note != null && txn.note!.isNotEmpty)
+                              Text(
+                                txn.note!,
+                                style: TextStyle(fontFamily: 'Roboto', fontSize: 12, color: cs.onSurfaceVariant),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            cat?.nameKh ?? S.current.catOther,
-                            style: GoogleFonts.battambang(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: cs.onSurface,
+                            '$sign\$${txn.amount.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontFamily: 'Roboto',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: color,
                             ),
                           ),
-                          if (txn.note != null && txn.note!.isNotEmpty)
-                            Text(
-                              txn.note!,
-                              style: TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 12,
-                                color: cs.onSurfaceVariant,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          Text(
+                            DateFormat('dd MMM').format(txn.date),
+                            style: TextStyle(fontFamily: 'Roboto', fontSize: 11, color: cs.onSurfaceVariant),
+                          ),
                         ],
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$sign\$${txn.amount.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: color,
-                          ),
-                        ),
-                        Text(
-                          DateFormat('dd MMM').format(txn.date),
-                          style: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 11,
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              ),  // GestureDetector
+              ), // GestureDetector
             );
           }),
         );
@@ -376,7 +324,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 // ── Balance hero card ─────────────────────────────────────────────────────────
 
 class _BalanceHeroCard extends StatelessWidget {
-  final Color  seed;
+  final Color seed;
   final double balance;
   final double income;
   final double expense;
@@ -402,13 +350,7 @@ class _BalanceHeroCard extends StatelessWidget {
           colors: [seed, Color.lerp(seed, Colors.black, 0.28)!],
         ),
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: seed.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: seed.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,13 +366,7 @@ class _BalanceHeroCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            S.current.totalBalance,
-            style: GoogleFonts.battambang(
-              fontSize: 13,
-              color: Colors.white70,
-            ),
-          ),
+          Text(S.current.totalBalance, style: GoogleFonts.battambang(fontSize: 13, color: Colors.white70)),
           const SizedBox(height: 8),
 
           // Balance amount
@@ -465,10 +401,7 @@ class _BalanceHeroCard extends StatelessWidget {
                   color: const Color(0xFF69F0AE),
                 ),
               ),
-              Container(
-                  width: 1,
-                  height: 36,
-                  color: Colors.white.withValues(alpha: 0.2)),
+              Container(width: 1, height: 36, color: Colors.white.withValues(alpha: 0.2)),
               Expanded(
                 child: _StatItem(
                   icon: Icons.arrow_downward_outlined,
@@ -487,16 +420,11 @@ class _BalanceHeroCard extends StatelessWidget {
 
 class _StatItem extends StatelessWidget {
   final IconData icon;
-  final String   label;
-  final double   amount;
-  final Color    color;
+  final String label;
+  final double amount;
+  final Color color;
 
-  const _StatItem({
-    required this.icon,
-    required this.label,
-    required this.amount,
-    required this.color,
-  });
+  const _StatItem({required this.icon, required this.label, required this.amount, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -505,23 +433,14 @@ class _StatItem extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
           child: Icon(icon, color: color, size: 14),
         ),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: GoogleFonts.battambang(
-                fontSize: 10,
-                color: Colors.white60,
-              ),
-            ),
+            Text(label, style: GoogleFonts.battambang(fontSize: 10, color: Colors.white60)),
             Text(
               '\$${amount.toStringAsFixed(2)}',
               style: const TextStyle(
@@ -541,9 +460,9 @@ class _StatItem extends StatelessWidget {
 // ── Quick action ──────────────────────────────────────────────────────────────
 
 class _QuickAction extends StatelessWidget {
-  final String    label;
-  final IconData  icon;
-  final Color     color;
+  final String label;
+  final IconData icon;
+  final Color color;
   final ColorScheme cs;
   final VoidCallback onTap;
 
@@ -572,20 +491,13 @@ class _QuickAction extends StatelessWidget {
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
                 child: Icon(icon, color: color, size: 20),
               ),
               const SizedBox(height: 6),
               Text(
                 label,
-                style: GoogleFonts.battambang(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface,
-                ),
+                style: GoogleFonts.battambang(fontSize: 10, fontWeight: FontWeight.w600, color: cs.onSurface),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

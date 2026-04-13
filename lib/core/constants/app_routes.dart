@@ -185,7 +185,9 @@ class AppRoutes {
         name: 'addBudget',
         pageBuilder: (_, state) => CustomTransitionPage(
           key: state.pageKey,
-          child: const SetBudgetScreen(),
+          child: SetBudgetScreen(
+            budgetId: state.uri.queryParameters['id'],
+          ),
           transitionsBuilder: (_, animation, __, child) => SlideTransition(
             position: Tween<Offset>(
               begin: const Offset(0, 1),
