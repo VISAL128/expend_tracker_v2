@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/category_provider.dart';
 import '../../widgets/common/app_button.dart';
@@ -58,7 +58,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(AppStrings.register,
+        title: Text(S.current.register,
             style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_outlined),
@@ -82,7 +82,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
 
                 Text(
-                  AppStrings.register,
+                  S.current.register,
                   style: GoogleFonts.notoSansKhmer(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
@@ -91,7 +91,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  AppStrings.appName,
+                  S.current.appName,
                   style: GoogleFonts.notoSansKhmer(
                       fontSize: 13, color: AppColors.textSecondary),
                 ),
@@ -116,13 +116,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // ── Email ─────────────────────────────────
                 AppTextField(
-                  label: AppStrings.email,
+                  label: S.current.email,
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
                   prefix: const Icon(Icons.email_outlined, size: 20),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return AppStrings.fieldRequired;
-                    if (!v.contains('@')) return AppStrings.invalidEmail;
+                    if (v == null || v.isEmpty) return S.current.fieldRequired;
+                    if (!v.contains('@')) return S.current.invalidEmail;
                     return null;
                   },
                 ),
@@ -130,7 +130,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // ── Password ──────────────────────────────
                 AppTextField(
-                  label: AppStrings.password,
+                  label: S.current.password,
                   controller: _passwordCtrl,
                   obscureText: !_passwordVisible,
                   prefix: const Icon(Icons.lock_outline, size: 20),
@@ -145,8 +145,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         setState(() => _passwordVisible = !_passwordVisible),
                   ),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return AppStrings.fieldRequired;
-                    if (v.length < 6) return AppStrings.passwordTooShort;
+                    if (v == null || v.isEmpty) return S.current.fieldRequired;
+                    if (v.length < 6) return S.current.passwordTooShort;
                     return null;
                   },
                 ),
@@ -154,14 +154,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // ── Confirm password ──────────────────────
                 AppTextField(
-                  label: AppStrings.confirmPassword,
+                  label: S.current.confirmPassword,
                   controller: _confirmCtrl,
                   obscureText: !_passwordVisible,
                   prefix: const Icon(Icons.lock_outline, size: 20),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return AppStrings.fieldRequired;
+                    if (v == null || v.isEmpty) return S.current.fieldRequired;
                     if (v != _passwordCtrl.text) {
-                      return AppStrings.passwordMismatch;
+                      return S.current.passwordMismatch;
                     }
                     return null;
                   },
@@ -170,7 +170,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // ── Register button ───────────────────────
                 AppButton(
-                  label: AppStrings.register,
+                  label: S.current.register,
                   onTap: _register,
                   isLoading: auth.isLoading,
                 ),
@@ -182,14 +182,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        AppStrings.hasAccount,
+                        S.current.hasAccount,
                         style: GoogleFonts.notoSansKhmer(
                             fontSize: 13, color: AppColors.textSecondary),
                       ),
                       TextButton(
                         onPressed: () => context.pop(),
                         child: Text(
-                          AppStrings.login,
+                          S.current.login,
                           style: GoogleFonts.notoSansKhmer(
                             fontSize: 13,
                             color: AppColors.primary,

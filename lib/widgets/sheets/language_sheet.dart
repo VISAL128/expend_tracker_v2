@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../providers/locale_provider.dart';
 
 Future<void> showLanguageSheet(BuildContext context) {
@@ -52,7 +52,7 @@ class _LanguageSheet extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    AppStrings.selectLanguage,
+                    S.current.selectLanguage,
                     style: GoogleFonts.battambang(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -77,8 +77,8 @@ class _LanguageSheet extends StatelessWidget {
                 children: [
                   _LangOption(
                     flag: '🇰🇭',
-                    label: AppStrings.khmer,
-                    sublabel: '',
+                    label: S.current.khmer,
+                    sublabel: 'ភាសាខ្មែរ',
                     selected: isKhmer,
                     cs: cs,
                     onTap: () async {
@@ -90,8 +90,8 @@ class _LanguageSheet extends StatelessWidget {
                   const SizedBox(width: 12),
                   _LangOption(
                     flag: '🇺🇸',
-                    label: AppStrings.english,
-                    sublabel: '',
+                    label: S.current.english,
+                    sublabel: 'English',
                     selected: !isKhmer,
                     cs: cs,
                     onTap: () async {
@@ -164,28 +164,31 @@ class _LangOption extends StatelessWidget {
                         size: 12, color: cs.onPrimary)
                     : null,
               ),
-
               const SizedBox(width: 10),
-              Text(flag, style: const TextStyle(fontSize: 36)),
+              Text(flag, style: const TextStyle(fontSize: 32)),
               const SizedBox(width: 10),
-              Text(
-                label,
-                style: GoogleFonts.battambang(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? cs.primary : cs.onSurface,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: GoogleFonts.battambang(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? cs.primary : cs.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    sublabel,
+                    style: GoogleFonts.battambang(
+                      fontSize: 11,
+                      color: selected ? cs.primary : cs.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                sublabel,
-                style: GoogleFonts.battambang(
-                  fontSize: 11,
-                  color: selected ? cs.primary : cs.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 8),
-              
             ],
           ),
         ),

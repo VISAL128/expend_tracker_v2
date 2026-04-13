@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/debt_model.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
@@ -112,7 +112,7 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
   Future<void> _delete() async {
     final confirmed = await showConfirmDialog(
       context,
-      AppStrings.confirmDelete,
+      S.current.confirmDelete,
       isDestructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -127,7 +127,7 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.editDebt,
+        title: Text(S.current.editDebt,
             style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600)),
         leading: IconButton(
           icon: const Icon(Icons.close_outlined),
@@ -148,7 +148,7 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
   Widget _buildBody() {
     if (_original == null) {
       return Center(
-          child: Text(AppStrings.noData,
+          child: Text(S.current.noData,
               style: GoogleFonts.notoSansKhmer()));
     }
 
@@ -173,31 +173,31 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
                             setState(() => _currency = c),
                         validator: (v) {
                           if (v == null || v.isEmpty) {
-                            return AppStrings.fieldRequired;
+                            return S.current.fieldRequired;
                           }
                           if (double.tryParse(v) == null ||
                               double.parse(v) <= 0) {
-                            return AppStrings.invalidAmount;
+                            return S.current.invalidAmount;
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
-                        label: AppStrings.personName,
+                        label: S.current.personName,
                         controller: _nameCtrl,
                         prefix:
                             const Icon(Icons.person_outline, size: 20),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
-                            return AppStrings.fieldRequired;
+                            return S.current.fieldRequired;
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
-                        label: AppStrings.dueDate,
+                        label: S.current.dueDate,
                         controller: TextEditingController(
                             text: DateFormat('dd MMM yyyy')
                                 .format(_dueDate)),
@@ -211,7 +211,7 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
-                        label: AppStrings.note,
+                        label: S.current.note,
                         controller: _noteCtrl,
                         maxLines: 2,
                         prefix:
@@ -224,7 +224,7 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: AppButton(
-                  label: AppStrings.save,
+                  label: S.current.save,
                   onTap: _save,
                   isLoading: provider.isLoading,
                   color: _type == DebtType.iOwe
@@ -248,8 +248,8 @@ class _EditDebtScreenState extends State<EditDebtScreen> {
       ),
       child: Row(
         children: [
-          _typeBtn(DebtType.iOwe, AppStrings.iOwe, AppColors.debtIOwe),
-          _typeBtn(DebtType.theyOwe, AppStrings.theyOwe,
+          _typeBtn(DebtType.iOwe, S.current.iOwe, AppColors.debtIOwe),
+          _typeBtn(DebtType.theyOwe, S.current.theyOwe,
               AppColors.debtTheyOwe),
         ],
       ),

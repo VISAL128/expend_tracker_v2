@@ -3,10 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 
 enum PinMode { set, confirm, verify }
 
@@ -21,21 +22,69 @@ class PinScreen extends StatefulWidget {
 }
 
 class _PinScreenState extends State<PinScreen> {
-  static const _pinKey = 'user_pin';
-  static const _pinLength = 4;
+  static const _pinKey        = 'user_pin';
+  static const _biometricKey  = 'biometric_enabled';
+  static const _pinLength     = 4;
 
-  String _entered = '';
-  String _firstPin = '';
-  PinMode _currentMode = PinMode.set;
+  final _localAuth = LocalAuthentication();
+
+  String  _entered      = '';
+  String  _firstPin     = '';
+  PinMode _currentMode  = PinMode.set;
   String? _errorMessage;
+  bool    _biometricAvailable = false;
+  bool    _biometricEnabled   = false;
 
   @override
   void initState() {
     super.initState();
     _currentMode = widget.mode;
+    if (widget.mode == PinMode.verify) {
+      _checkBiometric();
+    }
+  }
+
+  // ── Biometric ─────────────────────────────────────
+
+  Future<void> _checkBiometric() async {
+    final prefs     = await SharedPreferences.getInstance();
+    final enabled   = prefs.getBool(_biometricKey) ?? false;
+    final available = await _localAuth.canCheckBiometrics ||
+        await _localAuth.isDeviceSupported();
+
+    if (!mounted) return;
+    setState(() {
+      _biometricAvailable = available;
+      _biometricEnabled   = enabled;
+    });
+
+    // Auto-trigger if biometric is ready
+    if (available && enabled) {
+      await Future.delayed(const Duration(milliseconds: 300));
+      if (mounted) _authenticateWithBiometric();
+    }
+  }
+
+  Future<void> _authenticateWithBiometric() async {
+    try {
+      final authenticated = await _localAuth.authenticate(
+        localizedReason: S.current.biometricReason,
+        options: const AuthenticationOptions(
+          stickyAuth: true,
+          biometricOnly: false,
+        ),
+      );
+      if (authenticated && mounted) {
+        widget.onSuccess?.call();
+        context.pop();
+      }
+    } catch (_) {
+      // Biometric failed or cancelled — user can enter PIN manually
+    }
   }
 
   // ── Keypad actions ────────────────────────────────
+
   void _onKey(String digit) {
     if (_entered.length >= _pinLength) return;
     setState(() {
@@ -56,29 +105,27 @@ class _PinScreenState extends State<PinScreen> {
     switch (_currentMode) {
       case PinMode.set:
         setState(() {
-          _firstPin = _entered;
-          _entered = '';
+          _firstPin    = _entered;
+          _entered     = '';
           _currentMode = PinMode.confirm;
         });
-        break;
 
       case PinMode.confirm:
         if (_entered == _firstPin) {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString(_pinKey, _entered);
           if (!mounted) return;
-          _showSuccess(AppStrings.pinSaved);
+          _showSuccess(S.current.pinSaved);
           await Future.delayed(const Duration(milliseconds: 800));
           if (mounted) context.pop();
         } else {
           setState(() {
-            _errorMessage = AppStrings.pinMismatch;
-            _entered = '';
-            _firstPin = '';
-            _currentMode = PinMode.set;
+            _errorMessage = S.current.pinMismatch;
+            _entered      = '';
+            _firstPin     = '';
+            _currentMode  = PinMode.set;
           });
         }
-        break;
 
       case PinMode.verify:
         final prefs = await SharedPreferences.getInstance();
@@ -88,11 +135,10 @@ class _PinScreenState extends State<PinScreen> {
           if (mounted) context.pop();
         } else {
           setState(() {
-            _errorMessage = AppStrings.pinMismatch;
-            _entered = '';
+            _errorMessage = S.current.pinMismatch;
+            _entered      = '';
           });
         }
-        break;
     }
   }
 
@@ -107,12 +153,14 @@ class _PinScreenState extends State<PinScreen> {
   }
 
   // ── Build ─────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final title = switch (_currentMode) {
-      PinMode.set => AppStrings.setPIN,
-      PinMode.confirm => AppStrings.confirmPIN,
-      PinMode.verify => AppStrings.enterPIN,
+      PinMode.set     => S.current.setPIN,
+      PinMode.confirm => S.current.confirmPIN,
+      PinMode.verify  => S.current.enterPIN,
     };
 
     return Scaffold(
@@ -200,6 +248,43 @@ class _PinScreenState extends State<PinScreen> {
 
             // ── Keypad ────────────────────────────────────
             _buildKeypad(),
+
+            // ── Biometric button (verify mode only) ───────
+            if (_currentMode == PinMode.verify &&
+                _biometricAvailable &&
+                _biometricEnabled) ...[
+              const SizedBox(height: 16),
+              GestureDetector(
+                onTap: _authenticateWithBiometric,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: cs.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.fingerprint_outlined,
+                        color: cs.primary,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      S.current.useBiometric,
+                      style: GoogleFonts.battambang(
+                        fontSize: 12,
+                        color: cs.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
             const SizedBox(height: 32),
           ],
         ),

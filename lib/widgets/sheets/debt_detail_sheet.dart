@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/debt_model.dart';
 import '../../models/transaction_model.dart';
 import '../common/confirm_dialog.dart';
@@ -53,8 +53,8 @@ class _DebtDetailSheet extends StatelessWidget {
             ? AppColors.expense
             : AppColors.income;
     final symbol     = debt.currency == Currency.usd
-        ? AppStrings.currencySymbolUsd
-        : AppStrings.currencySymbolKhr;
+        ? S.current.currencySymbolUsd
+        : S.current.currencySymbolKhr;
 
     // Initials avatar
     final initials = debt.personName.trim().isNotEmpty
@@ -91,7 +91,7 @@ class _DebtDetailSheet extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    AppStrings.debtDetail,
+                    S.current.debtDetail,
                     style: GoogleFonts.battambang(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -173,21 +173,21 @@ class _DebtDetailSheet extends StatelessWidget {
                           children: [
                             _Badge(
                               label: isIOwe
-                                  ? AppStrings.iOwe
-                                  : AppStrings.theyOwe,
+                                  ? S.current.iOwe
+                                  : S.current.theyOwe,
                               color: accent,
                             ),
                             if (debt.isPaid) ...[
                               const SizedBox(width: 8),
                               _Badge(
-                                label: AppStrings.paid,
+                                label: S.current.paid,
                                 color: AppColors.income,
                               ),
                             ],
                             if (isOverdue) ...[
                               const SizedBox(width: 8),
                               _Badge(
-                                label: AppStrings.overdue,
+                                label: S.current.overdue,
                                 color: AppColors.expense,
                               ),
                             ],
@@ -209,7 +209,7 @@ class _DebtDetailSheet extends StatelessWidget {
                       children: [
                         _DetailRow(
                           icon: Icons.calendar_today_outlined,
-                          label: AppStrings.dueDate,
+                          label: S.current.dueDate,
                           value: DateFormat('dd MMM yyyy').format(debt.dueDate),
                           cs: cs,
                           valueColor: isOverdue ? AppColors.expense : null,
@@ -217,17 +217,17 @@ class _DebtDetailSheet extends StatelessWidget {
                         _divider(cs),
                         _DetailRow(
                           icon: Icons.attach_money_outlined,
-                          label: AppStrings.currency,
+                          label: S.current.currency,
                           value: debt.currency == Currency.usd
-                              ? AppStrings.usd
-                              : AppStrings.khr,
+                              ? S.current.usd
+                              : S.current.khr,
                           cs: cs,
                         ),
                         if (debt.note != null && debt.note!.isNotEmpty) ...[
                           _divider(cs),
                           _DetailRow(
                             icon: Icons.notes_outlined,
-                            label: AppStrings.note,
+                            label: S.current.note,
                             value: debt.note!,
                             cs: cs,
                           ),
@@ -245,8 +245,8 @@ class _DebtDetailSheet extends StatelessWidget {
                       onPressed: () async {
                         final confirmed = await showConfirmDialog(
                           context,
-                          AppStrings.confirmPaid,
-                          confirmLabel: AppStrings.markAsPaid,
+                          S.current.confirmPaid,
+                          confirmLabel: S.current.markAsPaid,
                         );
                         if (confirmed && context.mounted) {
                           Navigator.pop(context);
@@ -256,7 +256,7 @@ class _DebtDetailSheet extends StatelessWidget {
                       icon: const Icon(Icons.check_circle_outline_outlined,
                           size: 18),
                       label: Text(
-                        AppStrings.markAsPaid,
+                        S.current.markAsPaid,
                         style: GoogleFonts.battambang(fontSize: 13),
                       ),
                       style: FilledButton.styleFrom(
@@ -278,7 +278,7 @@ class _DebtDetailSheet extends StatelessWidget {
                           onPressed: () async {
                             final confirmed = await showConfirmDialog(
                               context,
-                              AppStrings.confirmDelete,
+                              S.current.confirmDelete,
                               isDestructive: true,
                             );
                             if (confirmed && context.mounted) {
@@ -289,7 +289,7 @@ class _DebtDetailSheet extends StatelessWidget {
                           icon: const Icon(Icons.delete_outline_outlined,
                               size: 18),
                           label: Text(
-                            AppStrings.delete,
+                            S.current.delete,
                             style: GoogleFonts.battambang(fontSize: 13),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -316,7 +316,7 @@ class _DebtDetailSheet extends StatelessWidget {
                           },
                           icon: const Icon(Icons.edit_outlined, size: 18),
                           label: Text(
-                            AppStrings.edit,
+                            S.current.edit,
                             style: GoogleFonts.battambang(fontSize: 13),
                           ),
                           style: FilledButton.styleFrom(

@@ -5,12 +5,14 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../services/firebase_auth_service.dart';
+import '../settings/pin_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,13 +31,34 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _navigate() async {
     await Future.delayed(const Duration(milliseconds: 2200));
     if (!mounted) return;
+
     final currentUser = FirebaseAuthService.instance.currentUser;
-    if (currentUser != null) {
-      context.read<AuthProvider>().setUser(currentUser);
-      context.go(AppRoutes.dashboard);
-    } else {
+    if (currentUser == null) {
       context.go(AppRoutes.login);
+      return;
     }
+
+    context.read<AuthProvider>().setUser(currentUser);
+
+    // Check if a PIN is set — if so, verify before entering the app
+    final prefs  = await SharedPreferences.getInstance();
+    final pinSet = prefs.getString('user_pin') != null;
+    if (!mounted) return;
+
+    if (pinSet) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => PinScreen(
+            mode: PinMode.verify,
+            onSuccess: () {},
+          ),
+          fullscreenDialog: true,
+        ),
+      );
+      if (!mounted) return;
+    }
+
+    context.go(AppRoutes.dashboard);
   }
 
   @override
@@ -125,7 +148,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
                     // App name KH
                     Text(
-                      AppStrings.appName,
+                      S.current.appName,
                       style: GoogleFonts.battambang(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,

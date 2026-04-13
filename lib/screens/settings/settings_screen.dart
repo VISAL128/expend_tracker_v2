@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/debt_provider.dart';
 import '../../providers/transaction_provider.dart';
@@ -19,8 +21,56 @@ import '../../providers/locale_provider.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/sheets/language_sheet.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  static const _biometricKey = 'biometric_enabled';
+
+  final _localAuth = LocalAuthentication();
+  bool _biometricSupported = false;
+  bool _biometricEnabled   = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBiometricState();
+  }
+
+  Future<void> _loadBiometricState() async {
+    final supported = await _localAuth.canCheckBiometrics ||
+        await _localAuth.isDeviceSupported();
+    final prefs   = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(_biometricKey) ?? false;
+    if (!mounted) return;
+    setState(() {
+      _biometricSupported = supported;
+      _biometricEnabled   = enabled;
+    });
+  }
+
+  Future<void> _toggleBiometric(bool value) async {
+    if (value) {
+      // Verify biometric works before enabling
+      try {
+        final ok = await _localAuth.authenticate(
+          localizedReason: S.current.biometricReason,
+          options: const AuthenticationOptions(biometricOnly: false),
+        );
+        if (!ok) return;
+      } catch (_) {
+        return;
+      }
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_biometricKey, value);
+    if (!mounted) return;
+    setState(() => _biometricEnabled = value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +79,7 @@ class SettingsScreen extends StatelessWidget {
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
         title: Text(
-          AppStrings.settings,
+          S.current.settings,
           style: GoogleFonts.battambang(fontWeight: FontWeight.w700),
         ),
       ),
@@ -51,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ── Appearance ────────────────────────────────
-            _sectionHeader(context, AppStrings.appearance),
+            _sectionHeader(context, S.current.appearance),
             const SizedBox(height: 10),
             _themeModeCard(context, cs, theme),
             const SizedBox(height: 10),
@@ -59,12 +109,12 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ── Language ──────────────────────────────────
-            _sectionHeader(context, AppStrings.language),
+            _sectionHeader(context, S.current.language),
             const SizedBox(height: 10),
             _tile(
               context, cs,
               icon: Icons.language_outlined,
-              label: locale.isKhmer ? AppStrings.khmer : AppStrings.english,
+              label: locale.isKhmer ? S.current.khmer : S.current.english,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -81,27 +131,33 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ── Finance ───────────────────────────────────
-            _sectionHeader(context, AppStrings.currency),
+            _sectionHeader(context, S.current.currency),
             const SizedBox(height: 10),
             _tile(
               context, cs,
               icon: Icons.currency_exchange_outlined,
-              label: AppStrings.exchangeRate,
+              label: S.current.exchangeRate,
               trailing: Icon(Icons.chevron_right_outlined, color: cs.onSurfaceVariant),
               onTap: () => context.push(AppRoutes.categories),
             ),
             const SizedBox(height: 24),
 
             // ── Security ──────────────────────────────────
-            _sectionHeader(context, AppStrings.pinLock),
+            _sectionHeader(context, S.current.pinLock),
             const SizedBox(height: 10),
             _tile(
               context, cs,
               icon: Icons.lock_outline,
-              label: AppStrings.setPIN,
+              label: S.current.setPIN,
               trailing: Icon(Icons.chevron_right_outlined, color: cs.onSurfaceVariant),
               onTap: () => context.push(AppRoutes.profile),
             ),
+
+            // ── Biometric toggle ──────────────────────────
+            if (_biometricSupported) ...[
+              const SizedBox(height: 10),
+              _biometricTile(context, cs),
+            ],
             const SizedBox(height: 28),
 
             // ── Logout ────────────────────────────────────
@@ -143,9 +199,9 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Finance KH',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -154,7 +210,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  email.isNotEmpty ? email : AppStrings.profile,
+                  email.isNotEmpty ? email : S.current.profile,
                   style: GoogleFonts.battambang(
                     fontSize: 12,
                     color: Colors.white.withValues(alpha: 0.8),
@@ -183,7 +239,7 @@ class SettingsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppStrings.theme,
+            S.current.theme,
             style: GoogleFonts.battambang(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -193,26 +249,20 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _modeChip(
-                context, cs, theme,
-                mode: ThemeMode.light,
-                icon: Icons.light_mode_outlined,
-                label: AppStrings.lightMode,
-              ),
+              _modeChip(context, cs, theme,
+                  mode: ThemeMode.light,
+                  icon: Icons.light_mode_outlined,
+                  label: S.current.lightMode),
               const SizedBox(width: 8),
-              _modeChip(
-                context, cs, theme,
-                mode: ThemeMode.dark,
-                icon: Icons.dark_mode_outlined,
-                label: AppStrings.darkMode,
-              ),
+              _modeChip(context, cs, theme,
+                  mode: ThemeMode.dark,
+                  icon: Icons.dark_mode_outlined,
+                  label: S.current.darkMode),
               const SizedBox(width: 8),
-              _modeChip(
-                context, cs, theme,
-                mode: ThemeMode.system,
-                icon: Icons.brightness_auto_outlined,
-                label: AppStrings.systemMode,
-              ),
+              _modeChip(context, cs, theme,
+                  mode: ThemeMode.system,
+                  icon: Icons.brightness_auto_outlined,
+                  label: S.current.systemMode),
             ],
           ),
         ],
@@ -264,16 +314,16 @@ class SettingsScreen extends StatelessWidget {
   // ── Color picker ──────────────────────────────────────────────────────────
 
   static const _presetColors = [
-    Color(0xFF1B5E20), // Deep green (default)
-    Color(0xFF0D47A1), // Indigo blue
-    Color(0xFF4A148C), // Deep purple
-    Color(0xFF880E4F), // Deep pink
-    Color(0xFFE65100), // Deep orange
-    Color(0xFF006064), // Teal
-    Color(0xFF37474F), // Blue grey
-    Color(0xFF4E342E), // Brown
-    Color(0xFF1565C0), // Blue
-    Color(0xFF558B2F), // Light green
+    Color(0xFF1B5E20),
+    Color(0xFF0D47A1),
+    Color(0xFF4A148C),
+    Color(0xFF880E4F),
+    Color(0xFFE65100),
+    Color(0xFF006064),
+    Color(0xFF37474F),
+    Color(0xFF4E342E),
+    Color(0xFF1565C0),
+    Color(0xFF558B2F),
   ];
 
   Widget _colorPickerCard(BuildContext context, ColorScheme cs, ThemeProvider theme) {
@@ -289,7 +339,7 @@ class SettingsScreen extends StatelessWidget {
           Row(
             children: [
               Text(
-                AppStrings.themeColor,
+                S.current.themeColor,
                 style: GoogleFonts.battambang(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -297,7 +347,6 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              // Current color preview
               Container(
                 width: 24,
                 height: 24,
@@ -310,14 +359,11 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-
-          // Preset swatches
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
               ..._presetColors.map((color) => _colorSwatch(cs, theme, color)),
-              // Custom picker button
               _customPickerSwatch(context, cs, theme),
             ],
           ),
@@ -352,8 +398,7 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _customPickerSwatch(
-      BuildContext context, ColorScheme cs, ThemeProvider theme) {
+  Widget _customPickerSwatch(BuildContext context, ColorScheme cs, ThemeProvider theme) {
     return GestureDetector(
       onTap: () => _openColorPicker(context, cs, theme),
       child: Container(
@@ -373,14 +418,13 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _openColorPicker(
-      BuildContext context, ColorScheme cs, ThemeProvider theme) async {
+  Future<void> _openColorPicker(BuildContext context, ColorScheme cs, ThemeProvider theme) async {
     Color picked = theme.seedColor;
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: Text(
-          AppStrings.pickColor,
+          S.current.pickColor,
           style: GoogleFonts.battambang(fontWeight: FontWeight.w700),
         ),
         content: SingleChildScrollView(
@@ -394,18 +438,53 @@ class SettingsScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppStrings.cancel,
-                style: GoogleFonts.battambang()),
+            child: Text(S.current.cancel, style: GoogleFonts.battambang()),
           ),
           FilledButton(
             onPressed: () {
               theme.setSeedColor(picked);
               Navigator.pop(context);
             },
-            child: Text(AppStrings.save,
-                style: GoogleFonts.battambang()),
+            child: Text(S.current.save, style: GoogleFonts.battambang()),
           ),
         ],
+      ),
+    );
+  }
+
+  // ── Biometric tile ────────────────────────────────────────────────────────
+
+  Widget _biometricTile(BuildContext context, ColorScheme cs) {
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: ListTile(
+        leading: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: cs.primaryContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(Icons.fingerprint_outlined, color: cs.primary, size: 18),
+        ),
+        title: Text(
+          S.current.biometric,
+          style: GoogleFonts.battambang(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: cs.onSurface,
+          ),
+        ),
+        trailing: Switch(
+          value: _biometricEnabled,
+          onChanged: _toggleBiometric,
+          activeThumbColor: cs.primary,
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }
@@ -479,7 +558,7 @@ class SettingsScreen extends StatelessWidget {
         onTap: () => _logout(context, auth),
         leading: Icon(Icons.logout_outlined, color: cs.error),
         title: Text(
-          AppStrings.logout,
+          S.current.logout,
           style: GoogleFonts.battambang(
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -495,8 +574,8 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _logout(BuildContext context, AuthProvider auth) async {
     final confirmed = await showConfirmDialog(
       context,
-      AppStrings.confirmLogout,
-      confirmLabel: AppStrings.logout,
+      S.current.confirmLogout,
+      confirmLabel: S.current.logout,
       isDestructive: true,
     );
     if (!confirmed || !context.mounted) return;

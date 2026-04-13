@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/category_provider.dart';
@@ -30,10 +30,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
   final _searchCtrl = TextEditingController();
 
   List<(String, String)> get _filters => [
-        ('all', AppStrings.filterAll),
-        ('month', AppStrings.filterMonth),
-        ('week', AppStrings.filterWeek),
-        ('today', AppStrings.filterToday),
+        ('all', S.current.filterAll),
+        ('month', S.current.filterMonth),
+        ('week', S.current.filterWeek),
+        ('today', S.current.filterToday),
       ];
 
   @override
@@ -88,7 +88,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
         title: Text(
-          AppStrings.allTransactions,
+          S.current.allTransactions,
           style: GoogleFonts.battambang(fontWeight: FontWeight.w700),
         ),
         actions: [
@@ -122,7 +122,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       setState(() => _searchQuery = v.toLowerCase()),
                   style: const TextStyle(fontFamily: 'Roboto', fontSize: 14),
                   decoration: InputDecoration(
-                    hintText: AppStrings.search,
+                    hintText: S.current.search,
                     hintStyle: GoogleFonts.battambang(fontSize: 14),
                     prefixIcon:
                         Icon(Icons.search_outlined, color: cs.onSurfaceVariant, size: 20),
@@ -187,7 +187,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   child: Row(
                     children: [
                       _SummaryChip(
-                        label: AppStrings.income,
+                        label: S.current.income,
                         amount: totalIncome,
                         color: AppColors.income,
                         icon: Icons.arrow_upward_outlined,
@@ -195,7 +195,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       const SizedBox(width: 10),
                       _SummaryChip(
-                        label: AppStrings.expense,
+                        label: S.current.expense,
                         amount: totalExpense,
                         color: AppColors.expense,
                         icon: Icons.arrow_downward_outlined,
@@ -211,9 +211,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
               Expanded(
                 child: filtered.isEmpty
                     ? AppEmptyState(
-                        message: AppStrings.noTransactions,
+                        message: S.current.noTransactions,
                         emoji: '📭',
-                        actionLabel: AppStrings.addTransaction,
+                        actionLabel: S.current.addTransaction,
                         onAction: () =>
                             context.push(AppRoutes.addTransaction),
                       )
@@ -290,7 +290,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         children: [
                                           Text(
                                             cat?.nameKh ??
-                                                AppStrings.catOther,
+                                                S.current.catOther,
                                             style: GoogleFonts.battambang(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w600,

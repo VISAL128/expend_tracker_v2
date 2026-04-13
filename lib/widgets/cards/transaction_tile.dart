@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/transaction_model.dart';
 import '../../models/category_model.dart';
 
@@ -45,8 +45,8 @@ class TransactionTile extends StatelessWidget {
     final amountColor = isIncome ? AppColors.income : AppColors.expense;
     final amountPrefix = isIncome ? '+' : '-';
     final currencySymbol = transaction.currency == Currency.usd
-        ? AppStrings.currencySymbolUsd
-        : AppStrings.currencySymbolKhr;
+        ? S.current.currencySymbolUsd
+        : S.current.currencySymbolKhr;
 
     return GestureDetector(
       onTap: onTap,
@@ -77,7 +77,7 @@ class TransactionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      category?.nameKh ?? AppStrings.catOther,
+                      category?.nameKh ?? S.current.catOther,
                       style: GoogleFonts.notoSansKhmer(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

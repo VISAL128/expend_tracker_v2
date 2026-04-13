@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/category_provider.dart';
@@ -67,7 +67,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     if (_selectedCategoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppStrings.category,
+          content: Text(S.current.category,
               style: GoogleFonts.notoSansKhmer()),
           backgroundColor: AppColors.expense,
         ),
@@ -102,8 +102,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       appBar: AppBar(
         title: Text(
           _type == TransactionType.expense
-              ? AppStrings.addExpense
-              : AppStrings.addIncome,
+              ? S.current.addExpense
+              : S.current.addIncome,
           style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600),
         ),
         leading: IconButton(
@@ -141,11 +141,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                               setState(() => _currency = c),
                           validator: (v) {
                             if (v == null || v.isEmpty) {
-                              return AppStrings.fieldRequired;
+                              return S.current.fieldRequired;
                             }
                             if (double.tryParse(v) == null ||
                                 double.parse(v) <= 0) {
-                              return AppStrings.invalidAmount;
+                              return S.current.invalidAmount;
                             }
                             return null;
                           },
@@ -157,7 +157,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          AppStrings.category,
+                          S.current.category,
                           style: GoogleFonts.notoSansKhmer(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -184,7 +184,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           children: [
                             // Date
                             AppTextField(
-                              label: AppStrings.date,
+                              label: S.current.date,
                               controller: TextEditingController(
                                   text: DateFormat('dd MMM yyyy')
                                       .format(_date)),
@@ -200,7 +200,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
                             // Note
                             AppTextField(
-                              label: AppStrings.note,
+                              label: S.current.note,
                               controller: _noteCtrl,
                               maxLines: 2,
                               prefix: const Icon(Icons.notes_outlined,
@@ -221,7 +221,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 padding:
                     const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: AppButton(
-                  label: AppStrings.save,
+                  label: S.current.save,
                   onTap: _save,
                   isLoading: txnProvider.isLoading,
                   color: _type == TransactionType.expense
@@ -247,9 +247,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       ),
       child: Row(
         children: [
-          _typeButton(TransactionType.expense, AppStrings.expense,
+          _typeButton(TransactionType.expense, S.current.expense,
               AppColors.expense),
-          _typeButton(TransactionType.income, AppStrings.income,
+          _typeButton(TransactionType.income, S.current.income,
               AppColors.income),
         ],
       ),

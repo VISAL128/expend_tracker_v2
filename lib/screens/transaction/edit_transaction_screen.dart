@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/category_provider.dart';
@@ -113,7 +113,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
   Future<void> _delete() async {
     final confirmed = await showConfirmDialog(
       context,
-      AppStrings.confirmDelete,
+      S.current.confirmDelete,
       isDestructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -133,7 +133,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(AppStrings.editTransaction,
+        title: Text(S.current.editTransaction,
             style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600)),
         leading: IconButton(
           icon: const Icon(Icons.close_outlined),
@@ -154,7 +154,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
   Widget _buildBody() {
     if (_original == null) {
       return Center(
-        child: Text(AppStrings.noData,
+        child: Text(S.current.noData,
             style: GoogleFonts.notoSansKhmer()),
       );
     }
@@ -182,11 +182,11 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                               setState(() => _currency = c),
                           validator: (v) {
                             if (v == null || v.isEmpty) {
-                              return AppStrings.fieldRequired;
+                              return S.current.fieldRequired;
                             }
                             if (double.tryParse(v) == null ||
                                 double.parse(v) <= 0) {
-                              return AppStrings.invalidAmount;
+                              return S.current.invalidAmount;
                             }
                             return null;
                           },
@@ -197,7 +197,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          AppStrings.category,
+                          S.current.category,
                           style: GoogleFonts.notoSansKhmer(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -222,7 +222,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                         child: Column(
                           children: [
                             AppTextField(
-                              label: AppStrings.date,
+                              label: S.current.date,
                               controller: TextEditingController(
                                   text: DateFormat('dd MMM yyyy')
                                       .format(_date)),
@@ -236,7 +236,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
                             ),
                             const SizedBox(height: 14),
                             AppTextField(
-                              label: AppStrings.note,
+                              label: S.current.note,
                               controller: _noteCtrl,
                               maxLines: 2,
                               prefix:
@@ -254,7 +254,7 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: AppButton(
-                  label: AppStrings.save,
+                  label: S.current.save,
                   onTap: _save,
                   isLoading: txnProvider.isLoading,
                   color: _type == TransactionType.expense
@@ -279,9 +279,9 @@ class _EditTransactionScreenState extends State<EditTransactionScreen> {
       ),
       child: Row(
         children: [
-          _typeButton(TransactionType.expense, AppStrings.expense,
+          _typeButton(TransactionType.expense, S.current.expense,
               AppColors.expense),
-          _typeButton(TransactionType.income, AppStrings.income,
+          _typeButton(TransactionType.income, S.current.income,
               AppColors.income),
         ],
       ),

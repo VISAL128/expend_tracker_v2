@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/debt_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/debt_provider.dart';
@@ -49,8 +49,8 @@ class _DebtScreenState extends State<DebtScreen>
   Future<void> _markPaid(DebtModel debt) async {
     final confirmed = await showConfirmDialog(
       context,
-      AppStrings.confirmPaid,
-      confirmLabel: AppStrings.markAsPaid,
+      S.current.confirmPaid,
+      confirmLabel: S.current.markAsPaid,
     );
     if (!confirmed || !mounted) return;
     final auth = context.read<AuthProvider>();
@@ -72,7 +72,7 @@ class _DebtScreenState extends State<DebtScreen>
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
         title: Text(
-          AppStrings.debt,
+          S.current.debt,
           style: GoogleFonts.battambang(fontWeight: FontWeight.w700),
         ),
         bottom: TabBar(
@@ -85,8 +85,8 @@ class _DebtScreenState extends State<DebtScreen>
           labelColor: cs.primary,
           unselectedLabelColor: cs.onSurfaceVariant,
           tabs: [
-            Tab(text: AppStrings.iOwe),
-            Tab(text: AppStrings.theyOwe),
+            Tab(text: S.current.iOwe),
+            Tab(text: S.current.theyOwe),
           ],
         ),
       ),
@@ -176,7 +176,7 @@ class _SummaryBanner extends StatelessWidget {
               children: [
                 Expanded(
                   child: _BannerStat(
-                    label: AppStrings.iOwe,
+                    label: S.current.iOwe,
                     amount: iOweTotal,
                     icon: Icons.arrow_upward_outlined,
                     iconColor: const Color(0xFFFF8A80),
@@ -188,7 +188,7 @@ class _SummaryBanner extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.2)),
                 Expanded(
                   child: _BannerStat(
-                    label: AppStrings.theyOwe,
+                    label: S.current.theyOwe,
                     amount: theyOweTotal,
                     icon: Icons.arrow_downward_outlined,
                     iconColor: const Color(0xFF69F0AE),
@@ -289,9 +289,9 @@ class _DebtList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (debts.isEmpty) {
       return AppEmptyState(
-        message: AppStrings.noDebts,
+        message: S.current.noDebts,
         emoji: '🤝',
-        actionLabel: AppStrings.addDebt,
+        actionLabel: S.current.addDebt,
         onAction: onAdd,
       );
     }
@@ -430,7 +430,7 @@ class _DebtCard extends StatelessWidget {
                     GestureDetector(
                       onTap: onMarkPaid,
                       child: Text(
-                        AppStrings.markAsPaid,
+                        S.current.markAsPaid,
                         style: GoogleFonts.battambang(
                           fontSize: 11,
                           color: AppColors.income,
@@ -440,7 +440,7 @@ class _DebtCard extends StatelessWidget {
                     )
                   else
                     Text(
-                      AppStrings.paid,
+                      S.current.paid,
                       style: GoogleFonts.battambang(
                         fontSize: 11,
                         color: AppColors.income,

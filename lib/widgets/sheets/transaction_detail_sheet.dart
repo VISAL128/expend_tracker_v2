@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/category_model.dart';
 import '../../models/transaction_model.dart';
 import '../common/confirm_dialog.dart';
@@ -47,8 +47,8 @@ class _TransactionDetailSheet extends StatelessWidget {
     final isIncome  = transaction.type == TransactionType.income;
     final accent    = isIncome ? AppColors.income : AppColors.expense;
     final symbol    = transaction.currency == Currency.usd
-        ? AppStrings.currencySymbolUsd
-        : AppStrings.currencySymbolKhr;
+        ? S.current.currencySymbolUsd
+        : S.current.currencySymbolKhr;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.60,
@@ -80,7 +80,7 @@ class _TransactionDetailSheet extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    AppStrings.transactionDetail,
+                    S.current.transactionDetail,
                     style: GoogleFonts.battambang(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -150,7 +150,7 @@ class _TransactionDetailSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            isIncome ? AppStrings.income : AppStrings.expense,
+                            isIncome ? S.current.income : S.current.expense,
                             style: GoogleFonts.battambang(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -174,15 +174,15 @@ class _TransactionDetailSheet extends StatelessWidget {
                       children: [
                         _DetailRow(
                           icon: Icons.category_outlined,
-                          label: AppStrings.category,
-                          value: category?.nameKh ?? AppStrings.catOther,
+                          label: S.current.category,
+                          value: category?.nameKh ?? S.current.catOther,
                           valueIsKhmer: true,
                           cs: cs,
                         ),
                         _divider(cs),
                         _DetailRow(
                           icon: Icons.calendar_today_outlined,
-                          label: AppStrings.date,
+                          label: S.current.date,
                           value: DateFormat('dd MMM yyyy, HH:mm')
                               .format(transaction.date),
                           cs: cs,
@@ -190,10 +190,10 @@ class _TransactionDetailSheet extends StatelessWidget {
                         _divider(cs),
                         _DetailRow(
                           icon: Icons.attach_money_outlined,
-                          label: AppStrings.currency,
+                          label: S.current.currency,
                           value: transaction.currency == Currency.usd
-                              ? AppStrings.usd
-                              : AppStrings.khr,
+                              ? S.current.usd
+                              : S.current.khr,
                           cs: cs,
                         ),
                         if (transaction.note != null &&
@@ -201,7 +201,7 @@ class _TransactionDetailSheet extends StatelessWidget {
                           _divider(cs),
                           _DetailRow(
                             icon: Icons.notes_outlined,
-                            label: AppStrings.note,
+                            label: S.current.note,
                             value: transaction.note!,
                             cs: cs,
                           ),
@@ -221,7 +221,7 @@ class _TransactionDetailSheet extends StatelessWidget {
                           onPressed: () async {
                             final confirmed = await showConfirmDialog(
                               context,
-                              AppStrings.confirmDelete,
+                              S.current.confirmDelete,
                               isDestructive: true,
                             );
                             if (confirmed && context.mounted) {
@@ -232,7 +232,7 @@ class _TransactionDetailSheet extends StatelessWidget {
                           icon: const Icon(Icons.delete_outline_outlined,
                               size: 18),
                           label: Text(
-                            AppStrings.delete,
+                            S.current.delete,
                             style: GoogleFonts.battambang(fontSize: 13),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -258,7 +258,7 @@ class _TransactionDetailSheet extends StatelessWidget {
                           },
                           icon: const Icon(Icons.edit_outlined, size: 18),
                           label: Text(
-                            AppStrings.edit,
+                            S.current.edit,
                             style: GoogleFonts.battambang(fontSize: 13),
                           ),
                           style: FilledButton.styleFrom(

@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/bill_model.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
@@ -83,7 +83,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.addBill,
+        title: Text(S.current.addBill,
             style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600)),
         leading: IconButton(
           icon: const Icon(Icons.close_outlined),
@@ -114,11 +114,11 @@ class _AddBillScreenState extends State<AddBillScreen> {
                             setState(() => _currency = c),
                         validator: (v) {
                           if (v == null || v.isEmpty) {
-                            return AppStrings.fieldRequired;
+                            return S.current.fieldRequired;
                           }
                           if (double.tryParse(v) == null ||
                               double.parse(v) <= 0) {
-                            return AppStrings.invalidAmount;
+                            return S.current.invalidAmount;
                           }
                           return null;
                         },
@@ -127,13 +127,13 @@ class _AddBillScreenState extends State<AddBillScreen> {
 
                       // ── Title ────────────────────────────────
                       AppTextField(
-                        label: AppStrings.billTitle,
+                        label: S.current.billTitle,
                         controller: _titleCtrl,
                         prefix: const Icon(Icons.receipt_long_outlined,
                             size: 20),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
-                            return AppStrings.fieldRequired;
+                            return S.current.fieldRequired;
                           }
                           return null;
                         },
@@ -142,7 +142,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
 
                       // ── Due date ─────────────────────────────
                       AppTextField(
-                        label: AppStrings.dueDate,
+                        label: S.current.dueDate,
                         controller: TextEditingController(
                             text: DateFormat('dd MMM yyyy')
                                 .format(_dueDate)),
@@ -158,7 +158,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
 
                       // ── Remind before days ───────────────────
                       AppTextField(
-                        label: AppStrings.remindBefore,
+                        label: S.current.remindBefore,
                         controller: _remindCtrl,
                         keyboardType: TextInputType.number,
                         prefix: const Icon(
@@ -167,7 +167,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
                         suffix: Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: Text(
-                            AppStrings.remindBeforeDays,
+                            S.current.remindBeforeDays,
                             style: GoogleFonts.notoSansKhmer(
                                 fontSize: 13,
                                 color: AppColors.textSecondary),
@@ -175,10 +175,10 @@ class _AddBillScreenState extends State<AddBillScreen> {
                         ),
                         validator: (v) {
                           if (v == null || v.isEmpty) {
-                            return AppStrings.fieldRequired;
+                            return S.current.fieldRequired;
                           }
                           if (int.tryParse(v) == null) {
-                            return AppStrings.invalidAmount;
+                            return S.current.invalidAmount;
                           }
                           return null;
                         },
@@ -190,7 +190,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: AppButton(
-                  label: AppStrings.save,
+                  label: S.current.save,
                   onTap: _save,
                   isLoading: provider.isLoading,
                 ),

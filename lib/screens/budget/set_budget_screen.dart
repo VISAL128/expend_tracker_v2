@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/budget_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/budget_provider.dart';
@@ -62,7 +62,7 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.setBudget,
+        title: Text(S.current.setBudget,
             style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600)),
         leading: IconButton(
           icon: const Icon(Icons.close_outlined),
@@ -122,11 +122,11 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                               setState(() => _currency = c),
                           validator: (v) {
                             if (v == null || v.isEmpty) {
-                              return AppStrings.fieldRequired;
+                              return S.current.fieldRequired;
                             }
                             if (double.tryParse(v) == null ||
                                 double.parse(v) <= 0) {
-                              return AppStrings.invalidAmount;
+                              return S.current.invalidAmount;
                             }
                             return null;
                           },
@@ -140,7 +140,7 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                         padding:
                             const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
-                          AppStrings.category,
+                          S.current.category,
                           style: GoogleFonts.notoSansKhmer(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -183,7 +183,7 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
                                         const TextStyle(fontSize: 16)),
                                 const SizedBox(width: 8),
                                 Text(
-                                  AppStrings.overall,
+                                  S.current.overall,
                                   style: GoogleFonts.notoSansKhmer(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -216,7 +216,7 @@ class _SetBudgetScreenState extends State<SetBudgetScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: AppButton(
-                  label: AppStrings.save,
+                  label: S.current.save,
                   onTap: _save,
                   isLoading: budgetProvider.isLoading,
                 ),

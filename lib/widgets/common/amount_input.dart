@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/transaction_model.dart';
 
 class AmountInput extends StatelessWidget {
@@ -24,8 +24,8 @@ class AmountInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final symbol = currency == Currency.usd
-        ? AppStrings.currencySymbolUsd
-        : AppStrings.currencySymbolKhr;
+        ? S.current.currencySymbolUsd
+        : S.current.currencySymbolKhr;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -101,8 +101,8 @@ class AmountInput extends StatelessWidget {
               ),
               child: Text(
                 currency == Currency.usd
-                    ? AppStrings.usd
-                    : AppStrings.khr,
+                    ? S.current.usd
+                    : S.current.khr,
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

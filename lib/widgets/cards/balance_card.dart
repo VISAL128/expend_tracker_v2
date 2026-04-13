@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../providers/transaction_provider.dart';
 
 class BalanceCard extends StatelessWidget {
@@ -42,7 +42,7 @@ class BalanceCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      AppStrings.totalBalance,
+                      S.current.totalBalance,
                       style: GoogleFonts.notoSansKhmer(
                         fontSize: 14,
                         color: Colors.white.withValues(alpha:0.85),
@@ -57,7 +57,7 @@ class BalanceCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(100),
                       ),
                       child: Text(
-                        AppStrings.thisMonth,
+                        S.current.thisMonth,
                         style: GoogleFonts.notoSansKhmer(
                           fontSize: 12,
                           color: Colors.white,
@@ -97,7 +97,7 @@ class BalanceCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _StatChip(
-                        label: AppStrings.totalIncome,
+                        label: S.current.totalIncome,
                         amount: income,
                         icon: Icons.arrow_upward_outlined,
                         iconColor: const Color(0xFF80DEEA),
@@ -106,7 +106,7 @@ class BalanceCard extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: _StatChip(
-                        label: AppStrings.totalExpense,
+                        label: S.current.totalExpense,
                         amount: expense,
                         icon: Icons.arrow_downward_outlined,
                         iconColor: const Color(0xFFEF9A9A),

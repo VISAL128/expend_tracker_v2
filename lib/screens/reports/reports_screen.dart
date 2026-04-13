@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/transaction_provider.dart';
@@ -91,7 +91,7 @@ class _ReportsScreenState extends State<ReportsScreen>
       case _Period.monthly:
         return DateFormat('MMMM yyyy').format(r.start);
       case _Period.custom:
-        if (_customFrom == null || _customTo == null) return AppStrings.selectPeriod;
+        if (_customFrom == null || _customTo == null) return S.current.selectPeriod;
         return '${DateFormat('dd MMM').format(_customFrom!)} – ${DateFormat('dd MMM yyyy').format(_customTo!)}';
     }
   }
@@ -184,7 +184,7 @@ class _ReportsScreenState extends State<ReportsScreen>
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
         title: Text(
-          AppStrings.reports,
+          S.current.reports,
           style: GoogleFonts.battambang(fontWeight: FontWeight.w700),
         ),
         bottom: TabBar(
@@ -197,8 +197,8 @@ class _ReportsScreenState extends State<ReportsScreen>
           labelColor: cs.primary,
           unselectedLabelColor: cs.onSurfaceVariant,
           tabs: [
-            Tab(text: AppStrings.chartTab),
-            Tab(text: AppStrings.summaryTab),
+            Tab(text: S.current.chartTab),
+            Tab(text: S.current.summaryTab),
           ],
         ),
       ),
@@ -284,10 +284,10 @@ class _PeriodChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      (_Period.daily,   AppStrings.daily),
-      (_Period.weekly,  AppStrings.weekly),
-      (_Period.monthly, AppStrings.monthly),
-      (_Period.custom,  AppStrings.custom),
+      (_Period.daily,   S.current.daily),
+      (_Period.weekly,  S.current.weekly),
+      (_Period.monthly, S.current.monthly),
+      (_Period.custom,  S.current.custom),
     ];
 
     return SingleChildScrollView(
@@ -410,7 +410,7 @@ class _PeriodNavigator extends StatelessWidget {
             TextButton(
               onPressed: onPickRange,
               child: Text(
-                AppStrings.custom,
+                S.current.custom,
                 style: GoogleFonts.battambang(fontSize: 12, color: cs.primary),
               ),
             ),
@@ -442,7 +442,7 @@ class _KpiStrip extends StatelessWidget {
       child: Row(
         children: [
           _KpiCard(
-            label: AppStrings.income,
+            label: S.current.income,
             amount: income,
             color: AppColors.income,
             icon: Icons.arrow_upward_outlined,
@@ -450,7 +450,7 @@ class _KpiStrip extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           _KpiCard(
-            label: AppStrings.expense,
+            label: S.current.expense,
             amount: expense,
             color: AppColors.expense,
             icon: Icons.arrow_downward_outlined,
@@ -458,7 +458,7 @@ class _KpiStrip extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           _KpiCard(
-            label: AppStrings.remaining,
+            label: S.current.remaining,
             amount: savings,
             color: savings >= 0 ? cs.primary : AppColors.expense,
             icon: Icons.savings_outlined,
@@ -550,7 +550,7 @@ class _ChartTab extends StatelessWidget {
             Icon(Icons.bar_chart_outlined, size: 64, color: cs.outlineVariant),
             const SizedBox(height: 12),
             Text(
-              AppStrings.noDataForPeriod,
+              S.current.noDataForPeriod,
               style: GoogleFonts.battambang(color: cs.onSurfaceVariant),
             ),
           ],
@@ -563,7 +563,7 @@ class _ChartTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionTitle(title: AppStrings.categoryBreakdown, cs: cs),
+          _SectionTitle(title: S.current.categoryBreakdown, cs: cs),
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
@@ -579,7 +579,7 @@ class _ChartTab extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          _SectionTitle(title: AppStrings.spendingTrend, cs: cs),
+          _SectionTitle(title: S.current.spendingTrend, cs: cs),
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
@@ -594,9 +594,9 @@ class _ChartTab extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _Legend(color: AppColors.income, label: AppStrings.income),
+                    _Legend(color: AppColors.income, label: S.current.income),
                     const SizedBox(width: 20),
-                    _Legend(color: AppColors.expense, label: AppStrings.expense),
+                    _Legend(color: AppColors.expense, label: S.current.expense),
                   ],
                 ),
               ],
@@ -626,7 +626,7 @@ class _SummaryTab extends StatelessWidget {
     if (monthTxns.isEmpty) {
       return Center(
         child: Text(
-          AppStrings.noDataForPeriod,
+          S.current.noDataForPeriod,
           style: GoogleFonts.battambang(color: cs.onSurfaceVariant),
         ),
       );
@@ -669,7 +669,7 @@ class _SummaryTab extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          cat?.nameKh ?? AppStrings.catOther,
+                          cat?.nameKh ?? S.current.catOther,
                           style: GoogleFonts.battambang(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,

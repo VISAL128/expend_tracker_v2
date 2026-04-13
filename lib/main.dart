@@ -6,7 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'firebase_options.dart';
 import 'core/constants/app_routes.dart';
-import 'core/localization/app_localizations.dart';
+import 'core/localization/s.dart';
 import 'providers/auth_provider.dart';
 import 'providers/transaction_provider.dart';
 import 'providers/debt_provider.dart';
@@ -55,9 +55,9 @@ class FinanceApp extends StatelessWidget {
             darkTheme: themeProvider.darkTheme,
             themeMode: themeProvider.themeMode,
             locale: localeProvider.locale,
-            supportedLocales: AppLocalizations.supportedLocales,
+            supportedLocales: S.supportedLocales,
             localizationsDelegates: [
-              AppLocalizations.delegate,
+              S.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,

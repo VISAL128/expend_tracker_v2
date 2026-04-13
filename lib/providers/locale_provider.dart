@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/localization/app_localizations.dart';
+import '../core/localization/s.dart';
 
 class LocaleProvider extends ChangeNotifier {
   static const _key = 'app_locale';
@@ -18,18 +18,18 @@ class LocaleProvider extends ChangeNotifier {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString(_key) ?? 'km';
+    final code  = prefs.getString(_key) ?? 'km';
     final locale = code == 'en'
         ? const Locale('en', 'US')
         : const Locale('km', 'KH');
     _locale = locale;
-    AppLocalizations.setLocale(locale);
+    await S.load(locale);
     notifyListeners();
   }
 
   Future<void> setLocale(Locale locale) async {
     _locale = locale;
-    AppLocalizations.setLocale(locale);
+    await S.load(locale);
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, locale.languageCode);

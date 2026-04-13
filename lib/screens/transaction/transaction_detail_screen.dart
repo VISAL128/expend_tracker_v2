@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/category_provider.dart';
@@ -32,7 +32,7 @@ class TransactionDetailScreen extends StatelessWidget {
       return Scaffold(
         appBar: AppBar(),
         body: Center(
-            child: Text(AppStrings.noData,
+            child: Text(S.current.noData,
                 style: GoogleFonts.notoSansKhmer())),
       );
     }
@@ -41,13 +41,13 @@ class TransactionDetailScreen extends StatelessWidget {
     final isIncome = txn.type == TransactionType.income;
     final amountColor = isIncome ? AppColors.income : AppColors.expense;
     final currencySymbol = txn.currency == Currency.usd
-        ? AppStrings.currencySymbolUsd
-        : AppStrings.currencySymbolKhr;
+        ? S.current.currencySymbolUsd
+        : S.current.currencySymbolKhr;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isIncome ? AppStrings.income : AppStrings.expense,
+          isIncome ? S.current.income : S.current.expense,
           style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600),
         ),
         leading: IconButton(
@@ -99,7 +99,7 @@ class TransactionDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      cat?.nameKh ?? AppStrings.catOther,
+                      cat?.nameKh ?? S.current.catOther,
                       style: GoogleFonts.notoSansKhmer(
                         fontSize: 16,
                         color: AppColors.textSecondary,
@@ -115,25 +115,25 @@ class TransactionDetailScreen extends StatelessWidget {
               _detailCard(context, [
                 _DetailRow(
                   icon: Icons.calendar_today_outlined,
-                  label: AppStrings.date,
+                  label: S.current.date,
                   value: DateFormat('EEEE, dd MMM yyyy').format(txn.date),
                 ),
                 _DetailRow(
                   icon: Icons.category_outlined,
-                  label: AppStrings.category,
-                  value: cat?.nameKh ?? AppStrings.catOther,
+                  label: S.current.category,
+                  value: cat?.nameKh ?? S.current.catOther,
                 ),
                 _DetailRow(
                   icon: Icons.attach_money_outlined,
-                  label: AppStrings.currency,
+                  label: S.current.currency,
                   value: txn.currency == Currency.usd
-                      ? AppStrings.usd
-                      : AppStrings.khr,
+                      ? S.current.usd
+                      : S.current.khr,
                 ),
                 if (txn.note != null && txn.note!.isNotEmpty)
                   _DetailRow(
                     icon: Icons.notes_outlined,
-                    label: AppStrings.note,
+                    label: S.current.note,
                     value: txn.note!,
                   ),
               ]),
@@ -211,7 +211,7 @@ class TransactionDetailScreen extends StatelessWidget {
       BuildContext context, TransactionModel txn) async {
     final confirmed = await showConfirmDialog(
       context,
-      AppStrings.confirmDelete,
+      S.current.confirmDelete,
       isDestructive: true,
     );
     if (!confirmed || !context.mounted) return;

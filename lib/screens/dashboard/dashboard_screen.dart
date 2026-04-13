@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/transaction_provider.dart';
@@ -85,7 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                       Text(
-                        AppStrings.appName,
+                        S.current.appName,
                         style: GoogleFonts.battambang(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -99,7 +99,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       onPressed: () => context.push(AppRoutes.settings),
                       icon: Icon(Icons.settings_outlined,
                           color: cs.onSurfaceVariant),
-                      tooltip: AppStrings.settings,
+                      tooltip: S.current.settings,
                     ),
                     const SizedBox(width: 4),
                   ],
@@ -165,7 +165,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             delay: const Duration(milliseconds: 140),
             child: _buildSectionHeader(
               context, cs,
-              title: AppStrings.recentTransactions,
+              title: S.current.recentTransactions,
               onViewAll: txnProvider.transactions.length > 5
                   ? () => context.push(AppRoutes.transactions)
                   : null,
@@ -177,9 +177,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             FadeSlideIn(
               delay: const Duration(milliseconds: 160),
               child: AppEmptyState(
-                message: AppStrings.noTransactions,
+                message: S.current.noTransactions,
                 emoji: '📭',
-                actionLabel: AppStrings.addTransaction,
+                actionLabel: S.current.addTransaction,
                 onAction: () => context.push(AppRoutes.addTransaction),
               ),
             )
@@ -194,7 +194,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Row(
       children: [
         _QuickAction(
-          label: AppStrings.expense,
+          label: S.current.expense,
           icon: Icons.arrow_downward_outlined,
           color: AppColors.expense,
           cs: cs,
@@ -202,7 +202,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(width: 10),
         _QuickAction(
-          label: AppStrings.income,
+          label: S.current.income,
           icon: Icons.arrow_upward_outlined,
           color: AppColors.income,
           cs: cs,
@@ -210,7 +210,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(width: 10),
         _QuickAction(
-          label: AppStrings.debt,
+          label: S.current.debt,
           icon: Icons.handshake_outlined,
           color: cs.tertiary,
           cs: cs,
@@ -218,7 +218,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(width: 10),
         _QuickAction(
-          label: AppStrings.bills,
+          label: S.current.bills,
           icon: Icons.receipt_outlined,
           color: cs.secondary,
           cs: cs,
@@ -250,7 +250,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: Text(
-              AppStrings.viewAll,
+              S.current.viewAll,
               style: GoogleFonts.battambang(
                 fontSize: 13,
                 color: cs.primary,
@@ -318,7 +318,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            cat?.nameKh ?? AppStrings.catOther,
+                            cat?.nameKh ?? S.current.catOther,
                             style: GoogleFonts.battambang(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -425,7 +425,7 @@ class _BalanceHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            AppStrings.totalBalance,
+            S.current.totalBalance,
             style: GoogleFonts.battambang(
               fontSize: 13,
               color: Colors.white70,
@@ -460,7 +460,7 @@ class _BalanceHeroCard extends StatelessWidget {
               Expanded(
                 child: _StatItem(
                   icon: Icons.arrow_upward_outlined,
-                  label: AppStrings.totalIncome,
+                  label: S.current.totalIncome,
                   amount: income,
                   color: const Color(0xFF69F0AE),
                 ),
@@ -472,7 +472,7 @@ class _BalanceHeroCard extends StatelessWidget {
               Expanded(
                 child: _StatItem(
                   icon: Icons.arrow_downward_outlined,
-                  label: AppStrings.totalExpense,
+                  label: S.current.totalExpense,
                   amount: expense,
                   color: const Color(0xFFFF5252),
                 ),

@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../widgets/common/app_button.dart';
 
 class CurrencySettingsScreen extends StatefulWidget {
@@ -55,7 +55,7 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppStrings.success,
+        content: Text(S.current.success,
             style: GoogleFonts.notoSansKhmer()),
         backgroundColor: AppColors.income,
       ),
@@ -67,7 +67,7 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppStrings.currency,
+        title: Text(S.current.currency,
             style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_outlined),
@@ -82,7 +82,7 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
             children: [
               // ── Default currency ──────────────────────────
               Text(
-                AppStrings.currency,
+                S.current.currency,
                 style: GoogleFonts.notoSansKhmer(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -92,15 +92,15 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
               const SizedBox(height: 12),
 
               _currencyOption(
-                label: AppStrings.usd,
-                subtitle: AppStrings.currencySymbolUsd,
+                label: S.current.usd,
+                subtitle: S.current.currencySymbolUsd,
                 isSelected: _useUsd,
                 onTap: () => setState(() => _useUsd = true),
               ),
               const SizedBox(height: 10),
               _currencyOption(
-                label: AppStrings.khr,
-                subtitle: AppStrings.currencySymbolKhr,
+                label: S.current.khr,
+                subtitle: S.current.currencySymbolKhr,
                 isSelected: !_useUsd,
                 onTap: () => setState(() => _useUsd = false),
               ),
@@ -109,7 +109,7 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
 
               // ── Exchange rate ─────────────────────────────
               Text(
-                AppStrings.exchangeRate,
+                S.current.exchangeRate,
                 style: GoogleFonts.notoSansKhmer(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -118,7 +118,7 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                AppStrings.rateExample,
+                S.current.rateExample,
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -132,7 +132,7 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
                   FilteringTextInputFormatter.digitsOnly,
                 ],
                 decoration: InputDecoration(
-                  labelText: '${AppStrings.currencySymbolKhr} / ${AppStrings.currencySymbolUsd}',
+                  labelText: '${S.current.currencySymbolKhr} / ${S.current.currencySymbolUsd}',
                   prefixIcon: const Icon(Icons.currency_exchange_outlined,
                       size: 20),
                   border: OutlineInputBorder(
@@ -143,7 +143,7 @@ class _CurrencySettingsScreenState extends State<CurrencySettingsScreen> {
               const Spacer(),
 
               AppButton(
-                label: AppStrings.save,
+                label: S.current.save,
                 onTap: _save,
                 isLoading: _isLoading,
               ),

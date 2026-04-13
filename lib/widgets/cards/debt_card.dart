@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/debt_model.dart';
 import '../../models/transaction_model.dart';
 
@@ -44,10 +44,10 @@ class DebtCard extends StatelessWidget {
         !debt.isPaid && debt.dueDate.isBefore(DateTime.now());
     final isIOwe = debt.type == DebtType.iOwe;
     final badgeColor = isIOwe ? AppColors.debtIOwe : AppColors.debtTheyOwe;
-    final badgeLabel = isIOwe ? AppStrings.iOwe : AppStrings.theyOwe;
+    final badgeLabel = isIOwe ? S.current.iOwe : S.current.theyOwe;
     final currencySymbol = debt.currency == Currency.usd
-        ? AppStrings.currencySymbolUsd
-        : AppStrings.currencySymbolKhr;
+        ? S.current.currencySymbolUsd
+        : S.current.currencySymbolKhr;
 
     return GestureDetector(
       onTap: onTap,
@@ -146,7 +146,7 @@ class DebtCard extends StatelessWidget {
                     if (isOverdue) ...[
                       const SizedBox(width: 4),
                       Text(
-                        '· ${AppStrings.overdue}',
+                        '· ${S.current.overdue}',
                         style: GoogleFonts.notoSansKhmer(
                           fontSize: 11,
                           color: AppColors.expense,
@@ -215,7 +215,7 @@ class DebtCard extends StatelessWidget {
       onPressed: onMarkPaid,
       icon: const Icon(Icons.check_circle_outline, size: 14),
       label: Text(
-        AppStrings.markAsPaid,
+        S.current.markAsPaid,
         style: GoogleFonts.notoSansKhmer(fontSize: 11),
       ),
       style: OutlinedButton.styleFrom(
@@ -238,7 +238,7 @@ class DebtCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        AppStrings.paid,
+        S.current.paid,
         style: GoogleFonts.notoSansKhmer(
           fontSize: 11,
           color: AppColors.income,

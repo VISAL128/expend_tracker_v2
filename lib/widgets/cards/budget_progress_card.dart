@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/budget_model.dart';
 import '../../models/category_model.dart';
 
@@ -78,7 +78,7 @@ class BudgetProgressCard extends StatelessWidget {
                 // Category name
                 Expanded(
                   child: Text(
-                    category?.nameKh ?? AppStrings.overall,
+                    category?.nameKh ?? S.current.overall,
                     style: GoogleFonts.notoSansKhmer(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -116,7 +116,7 @@ class BudgetProgressCard extends StatelessWidget {
                     ),
                     if (isExceeded)
                       Text(
-                        AppStrings.budgetExceeded,
+                        S.current.budgetExceeded,
                         style: GoogleFonts.notoSansKhmer(
                           fontSize: 10,
                           color: AppColors.expense,

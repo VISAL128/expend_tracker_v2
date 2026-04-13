@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/budget_model.dart';
 import '../../models/category_model.dart';
 import '../../providers/auth_provider.dart';
@@ -46,14 +46,14 @@ class _BudgetScreenState extends State<BudgetScreen> {
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
         title: Text(
-          AppStrings.budget,
+          S.current.budget,
           style: GoogleFonts.battambang(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
             icon: Icon(Icons.add_outlined, color: cs.primary),
             onPressed: () => context.push(AppRoutes.addBudget),
-            tooltip: AppStrings.setBudget,
+            tooltip: S.current.setBudget,
           ),
         ],
       ),
@@ -70,9 +70,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
           if (budgets.isEmpty) {
             return AppEmptyState(
-              message: AppStrings.noBudgets,
+              message: S.current.noBudgets,
               emoji: '💰',
-              actionLabel: AppStrings.setBudget,
+              actionLabel: S.current.setBudget,
               onAction: () => context.push(AppRoutes.addBudget),
             );
           }
@@ -110,7 +110,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Text(
-                      AppStrings.categoryBreakdown,
+                      S.current.categoryBreakdown,
                       style: GoogleFonts.battambang(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -182,7 +182,7 @@ class _MonthHeader extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            AppStrings.monthlyBudget,
+            S.current.monthlyBudget,
             style: GoogleFonts.battambang(
               fontSize: 12,
               color: cs.onSurfaceVariant,
@@ -279,8 +279,8 @@ class _BudgetCard extends StatelessWidget {
                     children: [
                       Text(
                         isOverall
-                            ? AppStrings.overall
-                            : (category?.nameKh ?? AppStrings.catOther),
+                            ? S.current.overall
+                            : (category?.nameKh ?? S.current.catOther),
                         style: GoogleFonts.battambang(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -288,7 +288,7 @@ class _BudgetCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${AppStrings.spent}: \$${spent.toStringAsFixed(2)} / \$${budget.limit.toStringAsFixed(2)}',
+                        '${S.current.spent}: \$${spent.toStringAsFixed(2)} / \$${budget.limit.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 12,
@@ -311,7 +311,7 @@ class _BudgetCard extends StatelessWidget {
                   ),
                   child: Text(
                     exceeded
-                        ? AppStrings.budgetExceeded
+                        ? S.current.budgetExceeded
                         : '\$${remaining.toStringAsFixed(0)}',
                     style: GoogleFonts.battambang(
                       fontSize: 11,
@@ -350,7 +350,7 @@ class _BudgetCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppStrings.budgetUsed,
+                  S.current.budgetUsed,
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 11,

@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../models/bill_model.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/auth_provider.dart';
@@ -40,8 +40,8 @@ class _BillScreenState extends State<BillScreen> {
   Future<void> _markPaid(BillModel bill) async {
     final confirmed = await showConfirmDialog(
       context,
-      AppStrings.confirmPaid,
-      confirmLabel: AppStrings.markAsPaidBill,
+      S.current.confirmPaid,
+      confirmLabel: S.current.markAsPaidBill,
     );
     if (!confirmed || !mounted) return;
     final auth = context.read<AuthProvider>();
@@ -52,7 +52,7 @@ class _BillScreenState extends State<BillScreen> {
   Future<void> _delete(BillModel bill) async {
     final confirmed = await showConfirmDialog(
       context,
-      AppStrings.confirmDelete,
+      S.current.confirmDelete,
       isDestructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -69,7 +69,7 @@ class _BillScreenState extends State<BillScreen> {
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
         title: Text(
-          AppStrings.bills,
+          S.current.bills,
           style: GoogleFonts.battambang(fontWeight: FontWeight.w700),
         ),
       ),
@@ -87,9 +87,9 @@ class _BillScreenState extends State<BillScreen> {
           }
           if (provider.bills.isEmpty) {
             return AppEmptyState(
-              message: AppStrings.noBills,
+              message: S.current.noBills,
               emoji: '🧾',
-              actionLabel: AppStrings.addBill,
+              actionLabel: S.current.addBill,
               onAction: () => context.push(AppRoutes.addBill),
             );
           }
@@ -129,7 +129,7 @@ class _BillScreenState extends State<BillScreen> {
 
                 if (overdue.isNotEmpty) ...[
                   _SectionHeader(
-                    label: AppStrings.billOverdue,
+                    label: S.current.billOverdue,
                     color: AppColors.expense,
                     count: overdue.length,
                   ),
@@ -147,7 +147,7 @@ class _BillScreenState extends State<BillScreen> {
 
                 if (upcoming.isNotEmpty) ...[
                   _SectionHeader(
-                    label: AppStrings.billUpcoming,
+                    label: S.current.billUpcoming,
                     color: const Color(0xFFF9A825),
                     count: upcoming.length,
                   ),
@@ -165,7 +165,7 @@ class _BillScreenState extends State<BillScreen> {
 
                 if (other.isNotEmpty) ...[
                   _SectionHeader(
-                    label: AppStrings.bills,
+                    label: S.current.bills,
                     color: cs.onSurfaceVariant,
                     count: other.length,
                   ),
@@ -183,7 +183,7 @@ class _BillScreenState extends State<BillScreen> {
 
                 if (paid.isNotEmpty) ...[
                   _SectionHeader(
-                    label: AppStrings.billPaid,
+                    label: S.current.billPaid,
                     color: AppColors.income,
                     count: paid.length,
                   ),
@@ -234,25 +234,25 @@ class _StatsBanner extends StatelessWidget {
         children: [
           _Stat(
             value: overdueCount.toString(),
-            label: AppStrings.billOverdue,
+            label: S.current.billOverdue,
             color: AppColors.expense,
           ),
           _divider(),
           _Stat(
             value: upcomingCount.toString(),
-            label: AppStrings.upcoming,
+            label: S.current.upcoming,
             color: const Color(0xFFF9A825),
           ),
           _divider(),
           _Stat(
             value: paidCount.toString(),
-            label: AppStrings.paid,
+            label: S.current.paid,
             color: AppColors.income,
           ),
           _divider(),
           _Stat(
             value: '\$${totalDue.toStringAsFixed(0)}',
-            label: AppStrings.amount,
+            label: S.current.amount,
             color: cs.primary,
           ),
         ],
@@ -391,8 +391,8 @@ class _BillCard extends StatelessWidget {
             ? AppColors.expense
             : cs.primary;
     final symbol = bill.currency == Currency.usd
-        ? AppStrings.currencySymbolUsd
-        : AppStrings.currencySymbolKhr;
+        ? S.current.currencySymbolUsd
+        : S.current.currencySymbolKhr;
 
     return Opacity(
       opacity: bill.isPaid ? 0.6 : 1.0,
@@ -484,7 +484,7 @@ class _BillCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   if (bill.isPaid)
                     Text(
-                      AppStrings.billPaid,
+                      S.current.billPaid,
                       style: GoogleFonts.battambang(
                         fontSize: 11,
                         color: AppColors.income,
@@ -502,7 +502,7 @@ class _BillCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          AppStrings.markAsPaidBill,
+                          S.current.markAsPaidBill,
                           style: GoogleFonts.battambang(
                             fontSize: 10,
                             color: AppColors.income,

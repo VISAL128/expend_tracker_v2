@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 
 Future<bool> showConfirmDialog(
   BuildContext context,
@@ -18,7 +18,7 @@ Future<bool> showConfirmDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
-            title ?? AppStrings.confirmDelete,
+            title ?? S.current.confirmDelete,
             style: GoogleFonts.notoSansKhmer(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -32,7 +32,7 @@ Future<bool> showConfirmDialog(
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(
-                AppStrings.no,
+                S.current.no,
                 style: GoogleFonts.notoSansKhmer(
                   color: AppColors.textSecondary,
                 ),
@@ -49,7 +49,7 @@ Future<bool> showConfirmDialog(
                     borderRadius: BorderRadius.circular(10)),
               ),
               child: Text(
-                confirmLabel ?? AppStrings.yes,
+                confirmLabel ?? S.current.yes,
                 style: GoogleFonts.notoSansKhmer(fontWeight: FontWeight.w600),
               ),
             ),

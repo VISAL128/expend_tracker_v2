@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/constants/app_routes.dart';
-import '../../core/constants/app_strings.dart';
+import '../../core/localization/s.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/theme_provider.dart';
 
@@ -127,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              AppStrings.appName,
+              S.current.appName,
               style: GoogleFonts.battambang(
                 fontSize: 13,
                 color: Colors.white.withValues(alpha: 0.8),
@@ -156,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               // Title
               Text(
-                AppStrings.login,
+                S.current.login,
                 style: GoogleFonts.battambang(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
@@ -165,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                AppStrings.welcomeBack,
+                S.current.welcomeBack,
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 14,
@@ -176,19 +176,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
               // Error banner
               if (auth.error != null) ...[
-                _errorBanner(cs, auth.error!),
+                _errorBanner(cs, _friendlyError(auth.error!)),
                 const SizedBox(height: 16),
               ],
 
               // Email field
               _field(
                 controller: _emailCtrl,
-                label: AppStrings.email,
+                label: S.current.email,
                 icon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) {
-                  if (v == null || v.isEmpty) return AppStrings.fieldRequired;
-                  if (!v.contains('@')) return AppStrings.invalidEmail;
+                  if (v == null || v.isEmpty) return S.current.fieldRequired;
+                  if (!v.contains('@')) return S.current.invalidEmail;
                   return null;
                 },
               ),
@@ -197,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // Password field
               _field(
                 controller: _passwordCtrl,
-                label: AppStrings.password,
+                label: S.current.password,
                 icon: Icons.lock_outline,
                 obscureText: !_passwordVisible,
                 suffixIcon: IconButton(
@@ -211,8 +211,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: () => setState(() => _passwordVisible = !_passwordVisible),
                 ),
                 validator: (v) {
-                  if (v == null || v.isEmpty) return AppStrings.fieldRequired;
-                  if (v.length < 6) return AppStrings.passwordTooShort;
+                  if (v == null || v.isEmpty) return S.current.fieldRequired;
+                  if (v.length < 6) return S.current.passwordTooShort;
                   return null;
                 },
               ),
@@ -223,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: TextButton(
                   onPressed: () {},
                   child: Text(
-                    AppStrings.forgotPassword,
+                    S.current.forgotPassword,
                     style: GoogleFonts.battambang(
                       fontSize: 13,
                       color: cs.primary,
@@ -250,7 +250,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    AppStrings.noAccount,
+                    S.current.noAccount,
                     style: GoogleFonts.battambang(
                       fontSize: 13,
                       color: cs.onSurfaceVariant,
@@ -264,7 +264,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      AppStrings.register,
+                      S.current.register,
                       style: GoogleFonts.battambang(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -282,6 +282,20 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  String _friendlyError(String raw) {
+    final c = raw.toLowerCase();
+    if (c.contains('invalid-credential') ||
+        c.contains('wrong-password') ||
+        c.contains('user-not-found')) {
+      return S.current.authInvalidCredential;
+    }
+    if (c.contains('invalid-email')) { return S.current.authInvalidEmail; }
+    if (c.contains('user-disabled')) { return S.current.authUserDisabled; }
+    if (c.contains('too-many-requests')) { return S.current.authTooManyRequests; }
+    if (c.contains('network-request-failed')) { return S.current.authNetworkError; }
+    return S.current.authGenericError;
+  }
 
   Widget _errorBanner(ColorScheme cs, String message) {
     return Container(
@@ -354,7 +368,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               )
             : Text(
-                AppStrings.login,
+                S.current.login,
                 style: GoogleFonts.battambang(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -372,7 +386,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
-            AppStrings.orDivider,
+            S.current.orDivider,
             style: GoogleFonts.battambang(
               fontSize: 13,
               color: cs.onSurfaceVariant,
@@ -401,7 +415,7 @@ class _LoginScreenState extends State<LoginScreen> {
             _googleLogo(),
             const SizedBox(width: 12),
             Text(
-              AppStrings.loginWithGoogle,
+              S.current.loginWithGoogle,
               style: GoogleFonts.battambang(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
